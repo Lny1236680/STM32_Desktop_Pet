@@ -78,6 +78,7 @@
 ├── flash_cubeprog.bat     STM32CubeProgrammer 烧录（免 Keil）
 ├── docs/
 │   ├── 开发记录.md         完整开发过程记录（硬件选型、踩坑、排障全过程）
+│   ├── 接线图解.md         三部分接线图（STM32↔ESP32、功放、麦克风）
 │   └── 资料索引.md         原作者资料 / 本地归档位置索引（大文件不在仓库里）
 └── tools/
     ├── README.md          ★ WiFi AI 链路的详细说明与接线图（要看细节从这进）
