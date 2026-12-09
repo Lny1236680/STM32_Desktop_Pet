@@ -26,8 +26,7 @@ uint8_t WiFi_ReadLine(char *buf, uint8_t maxLen);
 void WiFi_Process(void);
 
 /* ==================== 中断处理 ====================
- * USART3_IRQHandler 定义在 WiFi.c 中
- * (BlueTooth.c 中也有 USART3_IRQHandler, 二选一, 本工程已移除蓝牙)
+ * USART3_IRQHandler 定义在 WiFi.c 中 (H11 接 ESP32, 原蓝牙已移除)
  */
 
 #endif /* __WIFI_H */

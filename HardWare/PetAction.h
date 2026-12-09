@@ -20,7 +20,7 @@ void Action_stretch(void);//伸懒腰
 void Action_Lstretch(void);//后腿拉伸
 
 /*动作判断*/
-void PetAction_Judgmengt(uint8_t Serial_type);  //0语音控制，1蓝牙控制 
+void PetAction_Judgmengt(uint8_t Serial_type);  //Serial_type 保留参数(0=语音)；蓝牙已移除
 /*执行动作*/
 void PetAction_Perform(void);
 

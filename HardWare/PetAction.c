@@ -1,7 +1,6 @@
 #include "stm32f10x.h"                  // Device header
 #include "Servo.h"
 #include "Delay.h"
-#include "BlueTooth.h"
 #include "Variable.h"
 #include "Timer.h"
 #include "WiFi.h"
@@ -577,8 +576,7 @@ void PetAction_Perform(void)
 //Serial_type:串口通信类型�?0为�??音，1为蓝�?
 void PetAction_Judgmengt(uint8_t Serial_type)  
 {
-	if(Serial_type==0)
-	{
+	(void)Serial_type;
 		Sustainedmove=0;//持续运动关闭
 		switch(RxData_Voice)
 		{
@@ -680,106 +678,4 @@ void PetAction_Judgmengt(uint8_t Serial_type)
 				WiFi_SendLine("$AI:Hello");
 				break;	
 		}	
-	}
-	else
-	{
-		Sustainedmove=1;//持续运动�?�?
-		switch(RxData_Blue)
-		{
-			case 0x29://放松的趴�?
-				Face_Mode=0;
-				Action_Mode=0;
-				break;
-			case 0x30://蹲下
-				Face_Mode=1;
-				Action_Mode=1;
-				break;
-			case 0x31://直立
-				Face_Mode=5;
-				Action_Mode=2;
-				break;
-			case 0x32://趴下
-				Face_Mode=1;
-				Action_Mode=3;
-				break;
-			case 0x33://前进
-				Face_Mode=2;
-				Action_Mode=4;
-				break;
-			case 0x34://前进
-				Face_Mode=2;
-				Action_Mode=5;
-				break;
-			case 0x35://左转
-				Face_Mode=2;
-				Action_Mode=6;
-				break;
-			case 0x36://右转
-				Face_Mode=2;
-				Action_Mode=7;
-				break;
-			case 0x37://摇摆
-				Face_Mode=4;
-				Action_Mode=8;
-				break;
-			case 0x38://减少移动延迟，�?�加移动速度
-				if(SpeedDelay==120){Face_Mode=3;}
-				if(SpeedDelay>100)
-				SpeedDelay-=20;	
-				else{Face_Mode=2;SpeedDelay=200;}
-				break;	
-			case 0x39://减少摇摆延迟，�?�加摇摆速度
-				if(SwingDelay==4){Face_Mode=3;}
-				if(SwingDelay>3)
-				SwingDelay--;	
-				else{Face_Mode=4;SwingDelay=9;}
-				break;
-			case 0x40://摇尾�?
-				WeiBa_Bit^=1;
-				Face_Mode=1;
-				break;
-			case 0x41://向前�?
-				Face_Mode=2;
-				Action_Mode=10;
-				break;
-			case 0x42://向后�?
-				Face_Mode=2;
-				Action_Mode=11;
-				break;
-			case 0x43://打招�?
-				Face_Mode=6;
-				Action_Mode=13;
-				break;
-			case 0x44://�?�?�?�?
-				AllLed=1;
-				break;
-			case 0x45://关闭�?�?
-				AllLed=0;
-				break;
-			case 0x46://�?�?呼吸�?
-				BreatheLed=1;
-				break;	
-			case 0x47://关闭呼吸�?
-				BreatheLed=0;
-				break;	
-			case 0x48://伸懒�?
-				Face_Mode=6;
-				Action_Mode=14;
-				break;	
-			case 0x49://拉伸
-				Face_Mode=6;
-				Action_Mode=15;
-				break;	
-			case 0x50://显示电量
-				Battery_Bit^=1;
-				break;
-			case 0x51://AI对话
-				AI_Mode=1;
-				AI_ResponseReady=0;
-				AI_Timeout=1000;
-				Face_Mode=7;
-				WiFi_SendLine("$AI:Hello");
-				break;	
-		}
-	}	
 }

@@ -36,7 +36,7 @@
 - 中文回复 → OLED 显示**随机表情** + 喇叭**语音朗读**
 - **按 ESP32 BOOT 键说话**：录音 → 服务器 `/stt`（faster-whisper）→ DeepSeek → 语音回答
 - 20 秒无回复自动退出 AI 模式
-- 蓝牙 / WiFi 双通道（H11 座二选一）
+- WiFi 单通道（H11 座接 ESP32；原蓝牙驱动已从本版移除，需要可从 `v1.0-baremetal` 标签找回）
 - STM32 主工程已重构为 **FreeRTOS 多任务**（显示 / 动作 / WiFi / 语音各一个任务）
 
 ---
@@ -55,7 +55,7 @@
 | 联网网关 | **ESP32-S3**（二次开发加装） | USART3, PB10=TX / PB11=RX @9600 |
 | 功放 | **MAX98357A**（I2S，5V 供电） | ESP32 GPIO10=BCLK / GPIO9=LRC / GPIO11=DIN |
 | 麦克风 | **INMP441**（I2S，3.3V 供电） | ESP32 GPIO15=BCLK / GPIO13=WS / GPIO7=DOUT |
-| 蓝牙 | HC-05 兼容（**已停用**，让位给 WiFi） | USART3 @115200 |
+| 蓝牙 | HC-05 兼容（**已停用**，驱动已移除以让位给 WiFi） | USART3 @115200 |
 
 > ESP32-S3 通过底板 **H11** 座（原蓝牙/WiFi 模块座）飞线接入，**不需要改 PCB**。
 > H11 针序：`1=3.3V, 2=PB10, 3=PB11, 4=GND`。
@@ -83,7 +83,7 @@
 └── tools/
     ├── README.md          ★ WiFi AI 链路的详细说明与接线图（要看细节从这进）
     ├── server/            FastAPI 服务器（/chat 接 DeepSeek，/tts 用 edge-tts，/stt 用 faster-whisper）
-    ├── esp32/             ESP32-S3 Arduino 固件 + 烧录步骤（含 v5/v6 历史备份）
+    ├── esp32/             ESP32-S3 Arduino 固件 + 烧录步骤（历史版本看 Git 记录）
     ├── pc_debug/          PC 端串口调试工具（C 源码，附 build.bat）
     └── ai_debug_server.py PC 联调脚本（USB-TTL 直连 STM32，不联网也能验协议）
 ```
@@ -132,7 +132,8 @@ Arduino IDE + **ESP8266Audio** 库，打开 `tools/esp32/esp32_ai_pet/esp32_ai_p
 
 1. **WiFi 凭据是占位符。** 固件配置区里是 `YOUR_WIFI_SSID` / `YOUR_WIFI_PASSWORD`，
    烧录前请填入你自己的 WiFi 名和密码（本仓库为公开库，真实凭据已移除）。
-2. **蓝牙与 WiFi 二选一。** 两者都用 USART3 / H11 座，用 WiFi 时要**拔掉蓝牙模块**。
+2. **H11 座接 ESP32。** 原蓝牙驱动已从本版移除（`v1.0-baremetal` 标签里仍保留），
+   用 WiFi 时把蓝牙模块拔掉即可。
 3. **`HardWare/PetAction.c` 是 GBK 编码**，不是 UTF-8。用编辑器改它时注意别把中文注释搞乱。
 4. **OLED 不显示中文。** AI 的中文回复由喇叭念出来，屏幕只显示表情，因此不需要中文字库。
 5. 服务器是常驻进程，电脑重启后不会自动拉起 —— 上手先 `curl http://<电脑IP>:8000/health` 探活。

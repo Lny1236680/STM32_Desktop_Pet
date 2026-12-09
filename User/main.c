@@ -3,7 +3,6 @@
 #include "task.h"
 #include "Delay.h"
 #include "OLED.h"
-//#include "BlueTooth.h"   // 蓝牙已停用, USART3 改接 WiFi(ESP32)
 #include "Servo.h"
 #include "PetAction.h"
 #include "Face_Config.h"
@@ -95,7 +94,6 @@ int main(void)
 	Servo_Init();//舵机初始化
 	OLED_Init();//OLED初始化
 	Timer_Init();//定时器初始化
-	//BlueTooth_Init();//蓝牙初始化 (已停用, USART3 改接 WiFi)
 	Voice_Init();//语音初始化 (同时创建语音命令队列)
 	WiFi_Init();//WiFi串口初始化 (USART3, H11接口接ESP32)
 

@@ -130,7 +130,6 @@ void OLED_W_SDA(uint8_t BitValue)
   */
 void OLED_GPIO_Init(void)
 {
-	uint32_t i, j;
 	
 	/*在初始化前，加入适量延时，待OLED供电稳定*/
 	 Delay_ms(100);

@@ -19,7 +19,6 @@ extern uint8_t WeiBa_Value;   //摇尾巴的compare值
 extern int8_t WeiBa_Dir;       //摇尾巴方向判断
 extern uint16_t Sustainedmove;   //持续运动
 extern uint16_t RxData_Voice;  //语音串口接收数据变量
-extern uint16_t RxData_Blue;   //蓝牙串口接收数据变量
 
 /*WiFi AI对话相关*/
 extern uint8_t AI_Mode;            //AI对话模式: 0=关闭, 1=AI对话中

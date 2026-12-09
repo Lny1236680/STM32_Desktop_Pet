@@ -17,7 +17,6 @@ uint8_t WeiBa_Value=90;   //摇尾巴的compare值
 int8_t WeiBa_Dir=1;       //摇尾巴方向判断
 uint16_t Sustainedmove=0; //持续运动
 uint16_t RxData_Voice=0;        //语音串口接收数据变量
-uint16_t RxData_Blue=0;   //蓝牙串口接收数据变量
 
 /*WiFi AI对话相关*/
 uint8_t AI_Mode=0;               //AI对话模式: 0=关闭, 1=AI对话中
