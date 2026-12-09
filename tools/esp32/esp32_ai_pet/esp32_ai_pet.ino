@@ -480,7 +480,7 @@ void handleLine(char *line)
  */
 // 诊断开关: 1 = 录音后即使 voice=N 也强制上传 WAV 到服务器存盘 (定位录音质量问题)
 // 正式使用应设为 0, 避免每次录音都上传诊断音频
-#define DIAG_DUMP_REC 1
+#define DIAG_DUMP_REC 0
 
 String listenAndSTT(void)
 {

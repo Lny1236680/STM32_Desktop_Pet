@@ -1,0 +1,38 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Cortex-Debug: Attach (ST-Link, no flash)",
+            "type": "cortex-debug",
+            "request": "attach",
+            "cwd": "${workspaceFolder}",
+            "executable": "${workspaceFolder}/Objects/Project.axf",
+            "servertype": "stlink",
+            "serverpath": "C:/Users/ASUS/AppData/Local/stm32cube/bundles/stlink-gdbserver/7.14.0+st.2/bin/ST-LINK_gdbserver.exe",
+            "stlinkPath": "C:/Users/ASUS/AppData/Local/stm32cube/bundles/stlink-gdbserver/7.14.0+st.2/bin/ST-LINK_gdbserver.exe",
+            "stm32cubeprogrammer": "C:/Users/ASUS/AppData/Local/stm32cube/bundles/programmer/2.23.0/bin",
+            "device": "STM32F103C8",
+            "interface": "swd",
+            "svdFile": "C:/Users/ASUS/AppData/Local/stm32cube/packs/STMicroelectronics/stm32f1xx_dfp/1.2.0/SVD/STM32F103.svd",
+            "showDevDebugOutput": "none",
+            "armToolchainPath": "C:/Users/ASUS/AppData/Local/stm32cube/bundles/gnu-tools-for-stm32/14.3.1+st.2/bin"
+        },
+        {
+            "name": "Cortex-Debug: Launch (ST-Link, download & run)",
+            "type": "cortex-debug",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "executable": "${workspaceFolder}/Objects/Project.axf",
+            "servertype": "stlink",
+            "serverpath": "C:/Users/ASUS/AppData/Local/stm32cube/bundles/stlink-gdbserver/7.14.0+st.2/bin/ST-LINK_gdbserver.exe",
+            "stlinkPath": "C:/Users/ASUS/AppData/Local/stm32cube/bundles/stlink-gdbserver/7.14.0+st.2/bin/ST-LINK_gdbserver.exe",
+            "stm32cubeprogrammer": "C:/Users/ASUS/AppData/Local/stm32cube/bundles/programmer/2.23.0/bin",
+            "device": "STM32F103C8",
+            "interface": "swd",
+            "runToEntryPoint": "main",
+            "svdFile": "C:/Users/ASUS/AppData/Local/stm32cube/packs/STMicroelectronics/stm32f1xx_dfp/1.2.0/SVD/STM32F103.svd",
+            "showDevDebugOutput": "none",
+            "armToolchainPath": "C:/Users/ASUS/AppData/Local/stm32cube/bundles/gnu-tools-for-stm32/14.3.1+st.2/bin"
+        }
+    ]
+}

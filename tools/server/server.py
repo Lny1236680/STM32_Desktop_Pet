@@ -24,18 +24,21 @@
 本地自测:
   curl -X POST http://127.0.0.1:8000/chat -H "Content-Type: application/json" -d "{\"text\":\"你好\"}"
   curl -X POST http://127.0.0.1:8000/tts  -H "Content-Type: application/json" -d "{\"text\":\"你好呀主人\"}" -o reply.mp3
+  curl -X POST http://127.0.0.1:8000/stt  -H "Content-Type: audio/wav" --data-binary @test.wav
 
 回复显示限制说明:
   OLED 在 AI 回复时显示随机表情(不做文字显示), 中文回复由 ESP32 播放语音,
   所以回复长度约束放宽到口语化的短句 (≤30字)。
 """
 
+import asyncio
 import os
 import re
 import random
+import tempfile
 
 import httpx
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
@@ -49,6 +52,50 @@ DEEPSEEK_MODEL   = os.environ.get("DEEPSEEK_MODEL", "deepseek-chat")
 # TTS 配置: edge-tts 中文女声 (晓晓, 免费)
 TTS_VOICE   = os.environ.get("TTS_VOICE", "zh-CN-XiaoxiaoNeural")
 TTS_RATE    = os.environ.get("TTS_RATE", "+8%")   # 稍快一点, 更像桌宠
+
+# STT 配置: faster-whisper 本地识别 (中文)
+# 模型下载走 hf-mirror 镜像; 关 Xet 协议(镜像不支持会 401)
+os.environ.setdefault("HF_ENDPOINT", "https://hf-mirror.com")
+os.environ.setdefault("HF_HUB_DISABLE_XET", "1")
+WHISPER_MODEL = os.environ.get("WHISPER_MODEL", "small")   # tiny/base/small/medium
+# 简体中文提示: 强制 whisper 输出简体, 避免繁体字
+WHISPER_INITIAL_PROMPT = "以下是普通话的简体中文句子。"
+
+_whisper_model = None  # 懒加载, 首次 /stt 时才加载 (~2s)
+
+
+def get_whisper_model():
+    """返回全局共享的 whisper 模型 (首次调用时加载, 缓存复用)"""
+    global _whisper_model
+    if _whisper_model is None:
+        from faster_whisper import WhisperModel
+        _whisper_model = WhisperModel(
+            WHISPER_MODEL, device="cpu", compute_type="int8",
+        )
+        print(f"[STT] whisper model '{WHISPER_MODEL}' loaded")
+    return _whisper_model
+
+
+def transcribe_bytes(data: bytes, suffix: str = ".wav") -> str:
+    """把音频字节写到临时文件, 用 whisper 转写, 返回简体中文文本"""
+    fd, path = tempfile.mkstemp(suffix=suffix)
+    try:
+        with os.fdopen(fd, "wb") as f:
+            f.write(data)
+        model = get_whisper_model()
+        segments, _info = model.transcribe(
+            path,
+            language="zh",
+            beam_size=5,
+            initial_prompt=WHISPER_INITIAL_PROMPT,
+        )
+        text = "".join(s.text for s in segments)
+        return text.strip()
+    finally:
+        try:
+            os.unlink(path)
+        except OSError:
+            pass
 
 # 回复约束: 口语化中文短句, 便于语音播放
 MAX_REPLY_LEN = 30
@@ -146,30 +193,74 @@ async def tts(req: TTSRequest):
         raise HTTPException(status_code=400, detail="text is empty")
 
     try:
-        # edge-tts 是异步库, 在此导入并调用
-        import edge_tts
-        communicate = edge_tts.Communicate(text, TTS_VOICE, rate=TTS_RATE)
-        audio = b""
-        async for chunk in communicate.stream():
-            if chunk["type"] == "audio":
-                audio += chunk["data"]
+        import edge_tts  # 首次调用导入, 之后复用
     except ImportError:
         raise HTTPException(
             status_code=500,
             detail="edge-tts 未安装, 请先 pip install edge-tts",
         )
-    except Exception as e:
-        print(f"[ERROR] TTS failed: {e}")
-        raise HTTPException(status_code=500, detail=f"TTS error: {e}")
+
+    # bing TTS 服务器连接偶发被重置 (WinError 64, 见项目记忆), 重试几次一般能成功
+    last_err = None
+    audio = b""
+    for attempt in range(1, 5):
+        try:
+            communicate = edge_tts.Communicate(text, TTS_VOICE, rate=TTS_RATE)
+            audio = b""
+            async for chunk in communicate.stream():
+                if chunk["type"] == "audio":
+                    audio += chunk["data"]
+            if audio:
+                break
+        except Exception as e:
+            last_err = e
+            print(f"[TTS] attempt {attempt} failed: {e}")
+            await asyncio.sleep(1.0 * attempt)  # 1s, 2s, 3s 退避
 
     if not audio:
-        raise HTTPException(status_code=500, detail="TTS returned empty audio")
+        print(f"[ERROR] TTS failed after retries: {last_err}")
+        raise HTTPException(status_code=500, detail=f"TTS error: {last_err}")
 
     return Response(
         content=audio,
         media_type="audio/mpeg",
         headers={"Content-Disposition": "inline; filename=reply.mp3"},
     )
+
+
+@app.post("/stt")
+async def stt(request: Request):
+    """语音识别: 接收音频字节 (WAV/PCM 等, ESP32 I2S 麦克风录制), 返回识别文本
+
+    请求:  POST /stt, body = wav 文件字节 (Content-Type: audio/wav)
+    返回:  {"text": "识别出的简体中文"}
+    """
+    data = await request.body()
+    if not data:
+        raise HTTPException(status_code=400, detail="empty audio body")
+
+    # 诊断: 无条件存一份原始音频, 供分析 ESP32 录音质量 (2026-09-03)
+    try:
+        import datetime
+        ts = datetime.datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), f"stt_dump_{ts}.wav")
+        with open(path, "wb") as f:
+            f.write(data)
+        print(f"[STT] dump audio to {path} ({len(data)} bytes)")
+    except Exception as e:
+        print(f"[STT] failed to save dump audio: {e}")
+
+    try:
+        # 转写在后台线程执行, 避免阻塞事件循环 (单用户设备, 够用)
+        text = await asyncio.to_thread(transcribe_bytes, data)
+    except Exception as e:
+        print(f"[ERROR] STT failed: {e}")
+        raise HTTPException(status_code=500, detail=f"STT error: {e}")
+
+    if not text:
+        raise HTTPException(status_code=422, detail="no speech recognized")
+
+    return {"text": text}
 
 
 async def ask_deepseek(messages):

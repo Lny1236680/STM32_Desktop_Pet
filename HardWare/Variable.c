@@ -7,7 +7,8 @@
 uint16_t PAnumbers=Chongfunumber;//动作重复次数
 uint16_t TiaoTurn=0;             //向前跳
 uint16_t TiaoTurn2=0;            //向后跳
-uint16_t Action_Mode=2;   //动作模式,上电后是站立状态
+uint16_t Action_Mode=2;   /* action mode */
+volatile uint16_t Action_CmdSeq=0; /* command sequence: ++ on every new action command */
 uint16_t SpeedDelay=200;  //运动速度
 uint16_t SwingDelay=6;    //摇摆速度
 uint16_t Face_Mode=5;     //表情切换，上电是两个眼睛表情
@@ -22,7 +23,7 @@ uint16_t RxData_Blue=0;   //蓝牙串口接收数据变量
 uint8_t AI_Mode=0;               //AI对话模式: 0=关闭, 1=AI对话中
 uint8_t AI_ResponseReady=0;      //有新AI回复标志
 char AI_TextBuf[128]={0};        //AI回复文本缓冲区
-uint16_t AI_Timeout=0;           //AI超时计数 (20ms/tick, 500=10秒)
+volatile uint16_t AI_Timeout=0;           //AI超时计数 (20ms/tick, 500=10秒)
 uint8_t AI_FacePick=0;           //AI回复时的随机表情选择 (0~4)
 
 

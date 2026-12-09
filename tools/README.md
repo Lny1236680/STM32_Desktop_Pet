@@ -1,6 +1,6 @@
 # 桌宠 WiFi AI 模块 —— 使用说明
 
-完整的 AI 对话链路 (2026-08-02 更新: 中文回复 + TTS 语音播放):
+完整的 AI 对话链路 (2026-08-02: 中文回复 + TTS 语音播放；2026-09-03: 增加麦克风录音 + STT 语音输入):
 
 ```
 你说话 ─SU-03T(0x51)→ STM32 桌宠 ─$AI:问─► ESP32-S3 网关 ─HTTP─► 服务器(FastAPI) ─► DeepSeek
@@ -17,7 +17,7 @@ AI 语音播放 ◄── 喇叭 ─ MAX98357A功放 ─I2S─ ESP32-S3 ◄─�
 
 | 阶段 | 工具 | 说明 |
 |------|------|------|
-| 1. STM32 软串口自测 | `tools/ai_debug_server.py` | PC 用 USB-TTL 直接接 STM32 PB6/PB7，模拟 ESP32 回复（不联网） |
+| 1. STM32 USART3 自测 | `tools/ai_debug_server.py` | PC 用 USB-TTL 直接接 STM32 PB10/PB11，模拟 ESP32 回复（不联网） |
 | 2. ESP32 + 服务器 | `tools/esp32/esp32_ai_pet/` + `tools/server/server.py` | 真实联网链路 |
 
 ## 一、STM32 侧（已就绪）
@@ -28,7 +28,7 @@ AI 语音播放 ◄── 喇叭 ─ MAX98357A功放 ─I2S─ ESP32-S3 ◄─�
 - 超时：20 秒无回复自动退出（DeepSeek+TTS 回复较慢已放宽）
 - 已通过 Keil 编译（0 Error / 0 Warning），`Objects/Project.hex` 烧录即可
 
-## 二、PC 联调（USB-TTL 直接连 STM32，先验证软串口）
+## 二、PC 联调（USB-TTL 直接连 STM32，先验证串口）
 
 **第一步：烧录固件**
 - Keil 打开 `Project.uvprojx`，接好 ST-Link/烧录器，点 "Download"（或按 F8）
@@ -85,6 +85,7 @@ uvicorn server:app --host 0.0.0.0 --port 8000
 
 # 本地自测:
 curl -X POST http://127.0.0.1:8000/chat -H "Content-Type: application/json" -d "{\"text\":\"Hello\"}"
+curl -X POST http://127.0.0.1:8000/stt -H "Content-Type: audio/wav" --data-binary @test.wav
 ```
 
 注意：防火墙需放行 8000 端口（入站规则），ESP32 才能访问。查电脑 IP 用 `ipconfig`。
@@ -120,17 +121,33 @@ H11 接口 (蓝牙/WIFI座)          ESP32-S3 (面包板)
 
 ```
 ESP32-S3          MAX98357A          喇叭(8Ω)
-GPIO5  ──BCLK──→  BCLK
-GPIO4  ──LRC───→  LRCLK
-GPIO6  ──DIN───→  DIN
+GPIO10 ──BCLK──→  BCLK
+GPIO9  ──LRC───→  LRCLK
+GPIO11 ──DIN───→  DIN
 GND    ──GND──→  GND
 5V(USB)────VIN  (VIN 接 5V)
                   SPK+ ──→ 喇叭 +
                   SPK- ──→ 喇叭 -
 ```
 
+> 引脚已于 2026-08-12 从 GPIO5/4/6 改为 **GPIO10/9/11**（板上固件即此版本）。
 > 喇叭从 SU-03T 的喇叭插座拔下来，改插到 MAX98357A 的 SPK 输出。I2S 引脚在固件顶部
 > `I2S_BCLK_PIN / I2S_LRC_PIN / I2S_DIN_PIN` 可改，按你的接线调整。
+
+### ESP32-S3 ↔ INMP441 麦克风（语音输入）
+
+```
+ESP32-S3          INMP441
+GPIO15 ──BCLK──→  SCK
+GPIO13 ──WS────→  WS
+GPIO7  ←─DOUT───  SD
+3V3    ────────→  VDD   (⚠️ 只能 3.3V，接 5V 会烧)
+GND    ────────→  GND
+GND    ────────→  L/R   (接地 = 左声道)
+```
+
+> 2026-08-12 起 WS 用 **GPIO13**（板上没有 GPIO14 丝印；GPIO16 已给 UART2）。
+> 按键：ESP32 的 **BOOT 键（GPIO0）** 触发一次"录音 → STT → AI → 语音回答"，不依赖 STM32。
 
 ## 五、TTS 中文语音（edge-tts，免费）
 
@@ -149,11 +166,27 @@ curl -X POST http://127.0.0.1:8000/tts -H "Content-Type: application/json" -d "{
 
 可选配置: 环境变量 `TTS_VOICE`（默认 zh-CN-XiaoxiaoNeural 女声）、`TTS_RATE`（语速）。
 
+## 六、STT 中文语音识别（faster-whisper，本地）
+
+服务器 `/stt` 接收 ESP32 录制的 WAV 字节，用 **faster-whisper**（本地 CPU 推理，不上传云端）
+识别成简体中文，返回 `{"text": "..."}`。ESP32 按 **BOOT 键**触发完整链路：
+录音 → `/stt` → `/chat` → `/tts` → 播放。
+
+```bash
+cd tools/server
+pip install -r requirements.txt   # 含 faster-whisper
+uvicorn server:app --host 0.0.0.0 --port 8000
+```
+
+- 首次调用会自动下载 `small` 模型（约 500MB）；代码已设 `HF_ENDPOINT=https://hf-mirror.com` 国内镜像。
+- 可用环境变量 `WHISPER_MODEL` 换成 `tiny/base/small/medium`。
+- 固件里的 `DIAG_DUMP_REC` 正常使用保持 **0**；调试录音质量时才改 1（会把每次录音存到服务器）。
+
 ## 已知限制 / 后续计划
 
 - **OLED 不做中文显示**：AI 回复时 OLED 显示桌宠**随机表情**（快乐/狂热/打招呼等），
   中文回复由 ESP32 播放语音读出，OLED 无需中文字库。
-- **语音输入**：当前由 SU-03T 固定命令词触发 AI（如 0x51），把"你说的话内容"传给 AI 需要
-  麦克风 + STT（ESP32 接 I2S 麦克风如 INMP441 或第三方 STT 服务）—— 后续可做。
+- **语音输入**：已实现（INMP441 + faster-whisper，按 ESP32 BOOT 键触发）。识别质量依赖
+  麦克风接线与供电，接触不良时会识别出乱码，详见 `docs/开发记录.md` 的麦克风排障记录。
 - **多轮对话**：服务器已预留 `history` 参数，ESP32 固件可扩展携带上下文实现连续对话。
 - **AI 回复长度**：服务器限制中文回复 ≤30 字，适配短句 TTS 播放。

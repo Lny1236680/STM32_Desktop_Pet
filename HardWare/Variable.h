@@ -9,7 +9,8 @@
 extern uint16_t PAnumbers;       //动作重复次数
 extern uint16_t TiaoTurn;        //向前跳
 extern uint16_t TiaoTurn2;       //向后跳
-extern uint16_t Action_Mode;     //动作模式
+extern uint16_t Action_Mode;     /* action mode */
+extern volatile uint16_t Action_CmdSeq; /* command sequence */
 extern uint16_t SpeedDelay;      //运动速度
 extern uint16_t SwingDelay;      //摇摆速度
 extern uint16_t Face_Mode;       //表情切换
@@ -24,7 +25,7 @@ extern uint16_t RxData_Blue;   //蓝牙串口接收数据变量
 extern uint8_t AI_Mode;            //AI对话模式: 0=关闭, 1=AI对话中
 extern uint8_t AI_ResponseReady;   //有新AI回复标志
 extern char AI_TextBuf[128];       //AI回复文本缓冲区
-extern uint16_t AI_Timeout;        //AI超时计数 (20ms/tick, 500=10秒)
+extern volatile uint16_t AI_Timeout;        //AI超时计数 (20ms/tick, 500=10秒)
 extern uint8_t AI_FacePick;        //AI回复时的随机表情选择 (0~4)
 
 

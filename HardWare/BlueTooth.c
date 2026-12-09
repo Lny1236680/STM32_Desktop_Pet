@@ -32,7 +32,7 @@ void BlueTooth_Init(void)
 	USART_ITConfig(USART3,USART_IT_RXNE,ENABLE);//蓝牙接收中断配置，也就是如果接送到消息就直接中断
 	
 	//中断
-	NVIC_PriorityGroupConfig(NVIC_PriorityGroup_2);//分组2
+	NVIC_PriorityGroupConfig(NVIC_PriorityGroup_4);//分组2
 
   //蓝牙中断配置
 	NVIC_InitTypeDef NVIC_InitStructure;

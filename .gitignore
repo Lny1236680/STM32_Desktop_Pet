@@ -31,6 +31,8 @@ build/
 *.sct
 *.htm
 build.log
+*_vscode.log
+*.bak_*
 
 # ===== Python =====
 __pycache__/

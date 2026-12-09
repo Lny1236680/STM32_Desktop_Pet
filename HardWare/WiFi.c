@@ -110,7 +110,7 @@ void WiFi_Init(void)
     USART_ITConfig(WIFI_USART, USART_IT_RXNE, ENABLE);
 
     /* ---- NVIC 中断优先级 ---- */
-    NVIC_PriorityGroupConfig(NVIC_PriorityGroup_2);
+    NVIC_PriorityGroupConfig(NVIC_PriorityGroup_4);
     NVIC_InitStruct.NVIC_IRQChannel                   = USART3_IRQn;
     NVIC_InitStruct.NVIC_IRQChannelCmd                = ENABLE;
     NVIC_InitStruct.NVIC_IRQChannelPreemptionPriority = 1;

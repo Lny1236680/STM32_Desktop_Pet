@@ -4,8 +4,17 @@
 #include "Face_Config.h"
 #include "Variable.h"
 
+#include "FreeRTOS.h"
+#include "task.h"
+#include "queue.h"
+
+/* 语音串口命令队列: ISR 投递, Voice_Task 取走处理 */
+QueueHandle_t VoiceQueue = NULL;
+
 void Voice_Init(void)
 {
+	VoiceQueue = xQueueCreate(8, sizeof(uint8_t));
+
 	RCC_APB2PeriphClockCmd(RCC_APB2Periph_GPIOA,ENABLE);//开启GPIOA时钟
 	RCC_APB2PeriphClockCmd(RCC_APB2Periph_USART1,ENABLE);//开启串口时钟
 	//语音
@@ -31,12 +40,12 @@ void Voice_Init(void)
 	USART_ITConfig(USART1,USART_IT_RXNE,ENABLE);//语音接收中断配置，也就是如果接送到消息就直接中断
 
 	//中断
-	NVIC_PriorityGroupConfig(NVIC_PriorityGroup_2);//分组2
+	NVIC_PriorityGroupConfig(NVIC_PriorityGroup_4);//分组4
 	//语音中断配置
 	NVIC_InitTypeDef NVIC_InitStructure;
 	NVIC_InitStructure.NVIC_IRQChannel=USART1_IRQn;//特定的通道
 	NVIC_InitStructure.NVIC_IRQChannelCmd=ENABLE;//通道使能
-	NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority=1;//抢占式优先级为1
+	NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority=6;//抢占式优先级为6
 	NVIC_InitStructure.NVIC_IRQChannelSubPriority=1;//响应优先级为1
 	NVIC_Init(&NVIC_InitStructure);
 	
@@ -48,11 +57,40 @@ void USART1_IRQHandler(void)
 	if(USART_GetITStatus(USART1,USART_IT_RXNE)==SET)//如果接受到
 	{	
 		
-		RxData_Voice=USART_ReceiveData(USART1);
-		/*动作判断*/
-		PetAction_Judgmengt(0);
+		{ uint8_t ch = (uint8_t)USART_ReceiveData(USART1); BaseType_t woken = pdFALSE; if (VoiceQueue != NULL) xQueueSendFromISR(VoiceQueue, &ch, &woken); portYIELD_FROM_ISR(woken); }
 		
 		
 		USART_ClearITPendingBit(USART1,USART_IT_RXNE);
+	}
+}
+
+/* 语音命令任务: 从队列取字节并交给动作判断 */
+/* action command bytes: a new one aborts any running action */
+static uint8_t IsActionCmd(uint8_t c)
+{
+	switch (c)
+	{
+		case 0x29: case 0x30: case 0x31: case 0x32: case 0x33:
+		case 0x34: case 0x35: case 0x36: case 0x37:
+		case 0x41: case 0x42: case 0x48: case 0x49:
+			return 1;
+		default:
+			return 0;
+	}
+}
+
+void Voice_Task(void *argument)
+{
+	uint8_t ch;
+	(void)argument;
+
+	for (;;)
+	{
+		if (xQueueReceive(VoiceQueue, &ch, portMAX_DELAY) == pdPASS)
+		{
+			if (IsActionCmd(ch)) Action_CmdSeq++;
+			RxData_Voice = ch;
+			PetAction_Judgmengt(0);
+		}
 	}
 }

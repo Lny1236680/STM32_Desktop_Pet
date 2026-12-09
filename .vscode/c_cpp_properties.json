@@ -1,0 +1,35 @@
+{
+    "version": 4,
+    "configurations": [
+        {
+            "name": "STM32F103 (Keil ARMCC + FreeRTOS)",
+            "compilerPath": "C:/Users/ASUS/AppData/Local/stm32cube/bundles/gnu-tools-for-stm32/14.3.1+st.2/bin/arm-none-eabi-gcc.exe",
+            "intelliSenseMode": "gcc-arm",
+            "cStandard": "c99",
+            "cppStandard": "c++11",
+            "defines": [
+                "USE_STDPERIPH_DRIVER",
+                "STM32F10X_MD"
+            ],
+            "includePath": [
+                "${workspaceFolder}/Start",
+                "${workspaceFolder}/Library",
+                "${workspaceFolder}/User",
+                "${workspaceFolder}/HardWare",
+                "${workspaceFolder}/FreeRTOS/Source/include",
+                "${workspaceFolder}/FreeRTOS/Source/portable/RVDS/ARM_CM3",
+                "${workspaceFolder}/FreeRTOS/Config"
+            ],
+            "browse": {
+                "path": [
+                    "${workspaceFolder}/Start",
+                    "${workspaceFolder}/Library",
+                    "${workspaceFolder}/User",
+                    "${workspaceFolder}/HardWare",
+                    "${workspaceFolder}/FreeRTOS"
+                ],
+                "limitSymbolsToIncludedHeaders": true
+            }
+        }
+    ]
+}

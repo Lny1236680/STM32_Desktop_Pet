@@ -19,7 +19,8 @@
 
 void Action_SwingTail(void)//摇尾�?
 {
-	while(WeiBa_Bit)
+	uint16_t cmd = Action_CmdSeq;
+	while(WeiBa_Bit && Action_CmdSeq==cmd)
 	{
 		Delay_ms(60);
 		if(WeiBa_Dir) /*若方向为正向*/
@@ -30,10 +31,10 @@ void Action_SwingTail(void)//摇尾�?
 			 WServo_Angle(i);
 			 Delay_ms(SwingDelay);
 			 if(WeiBa_Bit!=1)break;	
-			 if(Action_Mode!=9) break;
+			 if((Action_Mode!=9 || Action_CmdSeq!=cmd)) break;
 			}
 			WeiBa_Dir=0;
-			if(Action_Mode!=9) break;
+			if((Action_Mode!=9 || Action_CmdSeq!=cmd)) break;
 		}
 		else         /*若方向为负方�?*/
 		{
@@ -43,10 +44,10 @@ void Action_SwingTail(void)//摇尾�?
 			  WServo_Angle(i);
 			  Delay_ms(SwingDelay);
 			  if(WeiBa_Bit!=1)break;
-			  if(Action_Mode!=9) break;
+			  if((Action_Mode!=9 || Action_CmdSeq!=cmd)) break;
 			}
 			WeiBa_Dir=1;
-			if(Action_Mode!=9) break;
+			if((Action_Mode!=9 || Action_CmdSeq!=cmd)) break;
 		}
 		Delay_ms(60);	
 	}
@@ -56,159 +57,171 @@ void Action_SwingTail(void)//摇尾�?
 
 void Action_relaxed_getdowm(void)
 {
+	uint16_t cmd = Action_CmdSeq;
 	Servo_Angle1(20);
 	Servo_Angle2(20);
 	Delay_ms(80);
+	if(Action_CmdSeq!=cmd) return;
 	Servo_Angle3(160);
 	Servo_Angle4(160);
 	
 	/*摇尾巴判�?*/
-	Action_Mode=9;
+	if(Action_CmdSeq==cmd) Action_Mode=9;
 }
 
 void Action_upright(void)//站立
 {
+	uint16_t cmd = Action_CmdSeq;
 	Servo_Angle1(90);
 	Servo_Angle2(90);
 	Delay_ms(80);
+	if(Action_CmdSeq!=cmd) return;
 	Servo_Angle3(90);
 	Servo_Angle4(90);
 	
 	/*摇尾巴判�?*/
-	Action_Mode=9;
+	if(Action_CmdSeq==cmd) Action_Mode=9;
 }
 
 void Action_upright2(void)//站立
 {
+	uint16_t cmd = Action_CmdSeq;
 	Servo_Angle3(90);
 	Servo_Angle4(90);
 	Delay_ms(80);
+	if(Action_CmdSeq!=cmd) return;
 	Servo_Angle1(90);
 	Servo_Angle2(90);
 	
 	/*摇尾巴判�?*/
-	Action_Mode=9;
+	if(Action_CmdSeq==cmd) Action_Mode=9;
 }
 
 void Action_getdowm(void)//趴下
 {
+	uint16_t cmd = Action_CmdSeq;
 	Servo_Angle1(20);
 	Servo_Angle2(20);
 	Delay_ms(80);
+	if(Action_CmdSeq!=cmd) return;
 	Servo_Angle3(20);
 	Servo_Angle4(20);
 	
 	/*摇尾巴判�?*/
-	Action_Mode=9;
+	if(Action_CmdSeq==cmd) Action_Mode=9;
 }
 
 void Action_sit(void)//坐下
 {
+	uint16_t cmd = Action_CmdSeq;
 	Servo_Angle1(90);
 	Servo_Angle2(90);
 	Delay_ms(80);
+	if(Action_CmdSeq!=cmd) return;
 	Servo_Angle3(20);
 	Servo_Angle4(20);
 	
 	/*摇尾巴判�?*/
-	Action_Mode=9;
+	if(Action_CmdSeq==cmd) Action_Mode=9;
 }
 
 
 
 void Action_advance(void)//前进
 {
+	uint16_t cmd = Action_CmdSeq;
 
-	while(Action_Mode==4)
+	while((Action_Mode==4 && Action_CmdSeq==cmd))
 	{
 		PAnumbers=Chongfunumber;
-			while((PAnumbers || Sustainedmove)&& Action_Mode==4)
+			while((PAnumbers || Sustainedmove)&& (Action_Mode==4 && Action_CmdSeq==cmd))
 			{
 				Servo_Angle2(45);	
 				Servo_Angle3(45);
 				Delay_ms(SpeedDelay);
-				if(Action_Mode!=4)break;
+				if((Action_Mode!=4 || Action_CmdSeq!=cmd))break;
 				Servo_Angle1(135);	
 				Servo_Angle4(135);
 				Delay_ms(SpeedDelay);
-				if(Action_Mode!=4)break;
+				if((Action_Mode!=4 || Action_CmdSeq!=cmd))break;
 				Servo_Angle2(90);	
 				Servo_Angle3(90);
 				Delay_ms(SpeedDelay);
-				if(Action_Mode!=4)break;
+				if((Action_Mode!=4 || Action_CmdSeq!=cmd))break;
 				Servo_Angle1(90);	
 				Servo_Angle4(90);
 				Delay_ms(SpeedDelay);
-				if(Action_Mode!=4)break;
+				if((Action_Mode!=4 || Action_CmdSeq!=cmd))break;
 		
 				Servo_Angle1(45);	
 				Servo_Angle4(45);
 				Delay_ms(SpeedDelay);
-				if(Action_Mode!=4)break;
+				if((Action_Mode!=4 || Action_CmdSeq!=cmd))break;
 				Servo_Angle2(135);	
 				Servo_Angle3(135);
 				Delay_ms(SpeedDelay);
-				if(Action_Mode!=4)break;
+				if((Action_Mode!=4 || Action_CmdSeq!=cmd))break;
 				Servo_Angle1(90);	
 				Servo_Angle4(90);
 				Delay_ms(SpeedDelay);
-				if(Action_Mode!=4)break;
+				if((Action_Mode!=4 || Action_CmdSeq!=cmd))break;
 				Servo_Angle2(90);	
 				Servo_Angle3(90);
 				Delay_ms(SpeedDelay);
-				if(Action_Mode!=4)break;
+				if((Action_Mode!=4 || Action_CmdSeq!=cmd))break;
 				
 				PAnumbers--;
 			}
-			if(Sustainedmove!=1 && Action_Mode==4)
+			if(Sustainedmove!=1 && (Action_Mode==4 && Action_CmdSeq==cmd))
 				Action_Mode=2;
 	}
 }
 
 void Action_back(void)//后�??
 {
-	while(Action_Mode==5)
+	uint16_t cmd = Action_CmdSeq;
+	while((Action_Mode==5 && Action_CmdSeq==cmd))
 	{
 		PAnumbers=Chongfunumber;
-		while((PAnumbers || Sustainedmove) && Action_Mode==5 )
+		while((PAnumbers || Sustainedmove) && (Action_Mode==5 && Action_CmdSeq==cmd) )
 		{
 			Servo_Angle2(135);	
 			Servo_Angle3(135);
 			Delay_ms(SpeedDelay);
-			if(Action_Mode!=5)break;
+			if((Action_Mode!=5 || Action_CmdSeq!=cmd))break;
 			Servo_Angle1(45);	
 			Servo_Angle4(45);
 			Delay_ms(SpeedDelay);
-			if(Action_Mode!=5)break;
+			if((Action_Mode!=5 || Action_CmdSeq!=cmd))break;
 			Servo_Angle2(90);	
 			Servo_Angle3(90);
 			Delay_ms(SpeedDelay);
-			if(Action_Mode!=5)break;
+			if((Action_Mode!=5 || Action_CmdSeq!=cmd))break;
 			Servo_Angle1(90);	
 			Servo_Angle4(90);
 			Delay_ms(SpeedDelay);
-			if(Action_Mode!=5)break;
+			if((Action_Mode!=5 || Action_CmdSeq!=cmd))break;
 			
 			Servo_Angle1(135);	
 			Servo_Angle4(135);
 			Delay_ms(SpeedDelay);
-			if(Action_Mode!=5)break;
+			if((Action_Mode!=5 || Action_CmdSeq!=cmd))break;
 			Servo_Angle2(45);	
 			Servo_Angle3(45);
 			Delay_ms(SpeedDelay);
-			if(Action_Mode!=5)break;
+			if((Action_Mode!=5 || Action_CmdSeq!=cmd))break;
 			Servo_Angle1(90);	
 			Servo_Angle4(90);
 			Delay_ms(SpeedDelay);
-			if(Action_Mode!=5)break;
+			if((Action_Mode!=5 || Action_CmdSeq!=cmd))break;
 			Servo_Angle2(90);	
 			Servo_Angle3(90);
 			Delay_ms(SpeedDelay);
-			if(Action_Mode!=5)break;
+			if((Action_Mode!=5 || Action_CmdSeq!=cmd))break;
 			
 			PAnumbers--;
 		}
-		if(Sustainedmove!=1 && Action_Mode==5)
+		if(Sustainedmove!=1 && (Action_Mode==5 && Action_CmdSeq==cmd))
 		Action_Mode=2;
 
 		
@@ -217,32 +230,33 @@ void Action_back(void)//后�??
 
 void Action_Lrotation(void)//向左旋转
 {
-	while(Action_Mode==6)
+	uint16_t cmd = Action_CmdSeq;
+	while((Action_Mode==6 && Action_CmdSeq==cmd))
 	{
 		PAnumbers=Chongfunumber;
 		PAnumbers=PAnumbers+Chongfunumber;
-		while((PAnumbers || Sustainedmove) && Action_Mode==6)
+		while((PAnumbers || Sustainedmove) && (Action_Mode==6 && Action_CmdSeq==cmd))
 		{
 			Servo_Angle2(45);
 			Servo_Angle3(135);
 			Delay_ms(SpeedDelay);
-			if(Action_Mode!=6)break;
+			if((Action_Mode!=6 || Action_CmdSeq!=cmd))break;
 			Servo_Angle1(45);
 			Servo_Angle4(135);
 			Delay_ms(SpeedDelay);
-			if(Action_Mode!=6)break;
+			if((Action_Mode!=6 || Action_CmdSeq!=cmd))break;
 			Servo_Angle2(90);
 			Servo_Angle3(90);	
 			Delay_ms(SpeedDelay);
-			if(Action_Mode!=6)break;
+			if((Action_Mode!=6 || Action_CmdSeq!=cmd))break;
 			Servo_Angle1(90);
 			Servo_Angle4(90);	
 			Delay_ms(SpeedDelay);
-			if(Action_Mode!=6)break;
+			if((Action_Mode!=6 || Action_CmdSeq!=cmd))break;
 			
 			PAnumbers--;
 		}
-		if(Sustainedmove!=1 && Action_Mode==6)
+		if(Sustainedmove!=1 && (Action_Mode==6 && Action_CmdSeq==cmd))
 		Action_Mode=2;
 	}
 
@@ -251,32 +265,33 @@ void Action_Lrotation(void)//向左旋转
 
 void Action_Rrotation(void)//向右旋转
 {
-	while(Action_Mode==7)
+	uint16_t cmd = Action_CmdSeq;
+	while((Action_Mode==7 && Action_CmdSeq==cmd))
 	{
 		PAnumbers=Chongfunumber;
 		PAnumbers=PAnumbers+Chongfunumber;
-		while((PAnumbers || Sustainedmove)  && Action_Mode==7)
+		while((PAnumbers || Sustainedmove)  && (Action_Mode==7 && Action_CmdSeq==cmd))
 		{
 			Servo_Angle1(45);
 			Servo_Angle4(135);
 			Delay_ms(SpeedDelay);
-			if(Action_Mode!=7)break;
+			if((Action_Mode!=7 || Action_CmdSeq!=cmd))break;
 			Servo_Angle2(45);
 			Servo_Angle3(135);
 			Delay_ms(SpeedDelay);
-			if(Action_Mode!=7)break;
+			if((Action_Mode!=7 || Action_CmdSeq!=cmd))break;
 			Servo_Angle1(90);
 			Servo_Angle4(90);	
 			Delay_ms(SpeedDelay);
-			if(Action_Mode!=7)break;
+			if((Action_Mode!=7 || Action_CmdSeq!=cmd))break;
 			Servo_Angle2(90);
 			Servo_Angle3(90);	
 			Delay_ms(SpeedDelay);
-			if(Action_Mode!=7)break;
+			if((Action_Mode!=7 || Action_CmdSeq!=cmd))break;
 			
 			PAnumbers--;
 		}
-		if(Sustainedmove!=1 && Action_Mode==7)
+		if(Sustainedmove!=1 && (Action_Mode==7 && Action_CmdSeq==cmd))
 		Action_Mode=2;
 	}
 
@@ -284,8 +299,9 @@ void Action_Rrotation(void)//向右旋转
 
 void Action_Swing(void)//摇摆
 {
+	uint16_t cmd = Action_CmdSeq;
 	uint16_t SwingNumber=SwingRepeatnumber;
-	while(SwingNumber && Action_Mode==8)
+	while(SwingNumber && (Action_Mode==8 && Action_CmdSeq==cmd))
 	{
 		for(uint8_t i=30;i<150;i++)
 		{
@@ -294,9 +310,9 @@ void Action_Swing(void)//摇摆
 			Servo_Angle3(i);
 			Servo_Angle4(i);
 			Delay_ms(SwingDelay);
-			if(Action_Mode!=8)break;
+			if((Action_Mode!=8 || Action_CmdSeq!=cmd))break;
 		}
-		if(Action_Mode!=8)break;
+		if((Action_Mode!=8 || Action_CmdSeq!=cmd))break;
 		for(uint8_t i=150;i>30;i--)
 		{
 			Servo_Angle1(i);
@@ -304,9 +320,9 @@ void Action_Swing(void)//摇摆
 			Servo_Angle3(i);
 			Servo_Angle4(i);
 			Delay_ms(SwingDelay);
-			if(Action_Mode!=8)break;
+			if((Action_Mode!=8 || Action_CmdSeq!=cmd))break;
 		}
-		if(Action_Mode!=8)break;
+		if((Action_Mode!=8 || Action_CmdSeq!=cmd))break;
 		
 		SwingNumber--;
 	}
@@ -317,9 +333,9 @@ void Action_Swing(void)//摇摆
 			Servo_Angle3(i);
 			Servo_Angle4(i);
 			Delay_ms(SwingDelay);
-			if(Action_Mode!=8)break;
+			if((Action_Mode!=8 || Action_CmdSeq!=cmd))break;
 		}
-		if(Action_Mode==8)
+		if((Action_Mode==8 && Action_CmdSeq==cmd))
 		Action_Mode=2;
 }
 
@@ -328,17 +344,20 @@ void Action_Swing(void)//摇摆
 
 void Action_JumpU(void)//向前�?
 {
+	uint16_t cmd = Action_CmdSeq;
 	if(TiaoTurn==0)
 	{
 		Servo_Angle1(140);
 		Servo_Angle4(35);
 		Delay_ms(SpeedDelay);
+		if(Action_CmdSeq!=cmd) return;
 		
 		Servo_Angle2(140);
 		Servo_Angle3(35);
 		Delay_ms(SpeedDelay+80);
+		if(Action_CmdSeq!=cmd) return;
 		
-		Action_Mode=2;
+		if(Action_CmdSeq==cmd) Action_Mode=2;
 		TiaoTurn=1;
 	}
 	else
@@ -346,28 +365,33 @@ void Action_JumpU(void)//向前�?
 		Servo_Angle2(140);
 		Servo_Angle3(35);
 		Delay_ms(SpeedDelay);
+		if(Action_CmdSeq!=cmd) return;
 		
 		Servo_Angle1(140);
 		Servo_Angle4(35);
 		Delay_ms(SpeedDelay+80);
+		if(Action_CmdSeq!=cmd) return;
 		
-		Action_Mode=2;
+		if(Action_CmdSeq==cmd) Action_Mode=2;
 		TiaoTurn=0;
 	}
 }
 
 void Action_JumpD(void)//向后�?
 {
+	uint16_t cmd = Action_CmdSeq;
 	if(TiaoTurn2==0){
 		Servo_Angle4(35);
 		Servo_Angle1(140);
 		Delay_ms(SpeedDelay);
+		if(Action_CmdSeq!=cmd) return;
 	
 		Servo_Angle3(35);
 		Servo_Angle2(140);
 		Delay_ms(SpeedDelay);
+		if(Action_CmdSeq!=cmd) return;
 	
-		Action_Mode=12;
+		if(Action_CmdSeq==cmd) Action_Mode=12;
 		TiaoTurn2=1;
 	}
 	else
@@ -375,49 +399,53 @@ void Action_JumpD(void)//向后�?
 		Servo_Angle3(35);
 		Servo_Angle2(140);
 		Delay_ms(SpeedDelay);
+		if(Action_CmdSeq!=cmd) return;
 	
 		Servo_Angle4(35);
 		Servo_Angle1(140);
 		Delay_ms(SpeedDelay);
+		if(Action_CmdSeq!=cmd) return;
 	
-		Action_Mode=12;
+		if(Action_CmdSeq==cmd) Action_Mode=12;
 		TiaoTurn2=0;
 	}
 }
 
 void Action_Hello(void)
 {
+	uint16_t cmd = Action_CmdSeq;
 	uint16_t HelloNumber=HelloRepeatnumber;
 	
 	Servo_Angle3(20);
 	Servo_Angle4(45);
 	Delay_ms(80);
 	Servo_Angle1(90);
-	while(HelloNumber && Action_Mode==13)
+	while(HelloNumber && (Action_Mode==13 && Action_CmdSeq==cmd))
 	{
-		if(Action_Mode!=13)break;
+		if((Action_Mode!=13 || Action_CmdSeq!=cmd))break;
 		for(int i=0;i<=45;i++)
 		{
-			if(Action_Mode!=13)break;
+			if((Action_Mode!=13 || Action_CmdSeq!=cmd))break;
 			Servo_Angle2(i);
 			Delay_ms(SwingDelay);
 		}
 		for(int i=45;i>0;i--)
 		{
-			if(Action_Mode!=13)break;
+			if((Action_Mode!=13 || Action_CmdSeq!=cmd))break;
 			Servo_Angle2(i);
 			Delay_ms(SwingDelay);
 		}
-		if(Action_Mode!=13)break;
+		if((Action_Mode!=13 || Action_CmdSeq!=cmd))break;
 		
 		HelloNumber--;
 	}
-	if(Action_Mode==13)
+	if((Action_Mode==13 && Action_CmdSeq==cmd))
 	Action_Mode=2;
 }
 
 void Action_stretch(void)//伸懒�?
 {
+	uint16_t cmd = Action_CmdSeq;
 	Servo_Angle3(90);
 	Servo_Angle4(90);
 	Delay_ms(80);
@@ -425,21 +453,21 @@ void Action_stretch(void)//伸懒�?
 	{
 		Servo_Angle1(i);
 		Servo_Angle2(i);
-		if(Action_Mode!=14)break;
+		if((Action_Mode!=14 || Action_CmdSeq!=cmd))break;
 		Delay_ms(15);
 	}
 	for(int i=10;i<90;i++)
 	{
 		Servo_Angle1(i);
 		Servo_Angle2(i);
-		if(Action_Mode!=14)break;
+		if((Action_Mode!=14 || Action_CmdSeq!=cmd))break;
 		Delay_ms(15);
 	}
 	for(int i=90;i<170;i++)
 	{
 		Servo_Angle3(i);
 		Servo_Angle4(i);
-		if(Action_Mode!=14)break;
+		if((Action_Mode!=14 || Action_CmdSeq!=cmd))break;
 		Delay_ms(15);
 	}
 	
@@ -447,15 +475,16 @@ void Action_stretch(void)//伸懒�?
 	{
 		Servo_Angle3(i);
 		Servo_Angle4(i);
-		if(Action_Mode!=14)break;
+		if((Action_Mode!=14 || Action_CmdSeq!=cmd))break;
 		Delay_ms(15);
 	}
-	if(Action_Mode==14)
+	if((Action_Mode==14 && Action_CmdSeq==cmd))
 	Action_Mode=15;
 }
 
 void Action_Lstretch(void)//后腿拉伸
 {
+	uint16_t cmd = Action_CmdSeq;
 	int breakvalue=1;
 	int temp=3;
 	while(breakvalue)
@@ -466,55 +495,55 @@ void Action_Lstretch(void)//后腿拉伸
 		Servo_Angle4(110);
 		for(int i=90;i<180;i++)
 		{
-			if(Action_Mode!=15)break;
+			if((Action_Mode!=15 || Action_CmdSeq!=cmd))break;
 			Servo_Angle3(i);
 			Delay_ms(6);
 		}
-		while(temp && Action_Mode==15)
+		while(temp && (Action_Mode==15 && Action_CmdSeq==cmd))
 		{
 			for(int i=180;i>150;i--)
 			{
-				if(Action_Mode!=15)break;
+				if((Action_Mode!=15 || Action_CmdSeq!=cmd))break;
 				Servo_Angle3(i);
 				Delay_ms(15);
 			}
 			temp--;
 		}
-		if(Action_Mode!=15)break;
+		if((Action_Mode!=15 || Action_CmdSeq!=cmd))break;
 		Delay_ms(100);
 		Servo_Angle1(90);
 		Servo_Angle2(90);
-		if(Action_Mode!=15)break;
+		if((Action_Mode!=15 || Action_CmdSeq!=cmd))break;
 		Delay_ms(80);
 		Servo_Angle3(90);
 		Servo_Angle4(90);
 		Delay_ms(100);
-		if(Action_Mode!=15)break;
+		if((Action_Mode!=15 || Action_CmdSeq!=cmd))break;
 		
 		temp=3;
 		
 		Servo_Angle2(90);
 		Servo_Angle1(20);
-		if(Action_Mode!=15)break;
+		if((Action_Mode!=15 || Action_CmdSeq!=cmd))break;
 		Delay_ms(60);
 		Servo_Angle3(110);
 		for(int i=90;i<180;i++)
 		{
-			if(Action_Mode!=15)break;
+			if((Action_Mode!=15 || Action_CmdSeq!=cmd))break;
 			Servo_Angle4(i);
 			Delay_ms(6);
 		}
-		while(temp && Action_Mode==15)
+		while(temp && (Action_Mode==15 && Action_CmdSeq==cmd))
 		{
 			for(int i=180;i>150;i--)
 			{
-				if(Action_Mode!=15)break;
+				if((Action_Mode!=15 || Action_CmdSeq!=cmd))break;
 				Servo_Angle4(i);
 				Delay_ms(15);
 			}
 			temp--;
 		}
-		if(Action_Mode==15)
+		if((Action_Mode==15 && Action_CmdSeq==cmd))
 		Action_Mode=2;
 		
 		
